@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalVista & Wanderly AI Travel Hub</title>
+    <style>
+        :root {
+            --sky-primary: #1e3a8a;
+            --sky-light: #38bdf8;
+            --sky-bg: #f0f9ff;
+            --glass-card: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        
+        body { 
+            background: linear-gradient(180deg, #bfe6ff 0%, #e0f2fe 100%);
+            color: var(--text-dark); 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hero Header Banner Styling with Optimized Background Rules */
+        .hero-banner {
+            background: linear-gradient(rgba(15, 23, 42, 0.45), rgba(30, 58, 138, 0.25)), 
+                        url('tra3 bg.jpg') no-repeat center bottom;
+            background-size: cover;
+            background-attachment: scroll;
+            padding: 4rem 1.5rem 12rem 1.5rem;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+        .hero-banner h1 { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; text-shadow: 0 4px 16px rgba(0,0,0,0.6); color: #ffffff; }
+        .hero-banner p { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.95; font-weight: 500; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+
+        /* Navigation Header Overlay */
+        .navbar { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto 2rem auto; padding: 1rem 2rem; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); }
+        .navbar .logo { font-weight: 800; font-size: 1.4rem; color: #ffffff; display: flex; align-items: center; gap: 0.5rem; }
+        .navbar .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+        .navbar .nav-links li a { text-decoration: none; color: white; font-weight: 600; cursor: pointer; transition: color 0.2s; }
+        .navbar .nav-links li a:hover { color: var(--sky-light); }
+
+        /* Account Interactive Dropdown Architecture */
+        .profile-menu-container { position: relative; display: none; }
+        .profile-icon-trigger {
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 1.1rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .profile-icon-trigger:hover { background: rgba(255, 255, 255, 0.4); transform: scale(1.05); }
+        
+        .profile-dropdown-box {
+            position: absolute; right: 0; top: 120%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px; width: 220px;
+            padding: 1rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+            z-index: 1000; display: none; flex-direction: column; gap: 0.75rem;
+            text-align: left;
+        }
+        .profile-dropdown-box.show { display: flex; }
+        .dropdown-email-label { font-size: 0.85rem; color: var(--text-dark); font-weight: 700; word-break: break-all; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 0.5rem; }
+        .dropdown-logout-btn { background: #ef4444; color: white; border: none; padding: 0.5rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; transition: background 0.2s; }
+        .dropdown-logout-btn:hover { background: #dc2626; }
+
+        /* Auth Screen Container Card */
+        .auth-wrapper { display: flex; justify-content: center; align-items: center; padding: 4rem 1.5rem; }
+        .auth-card { background: var(--glass-card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); padding: 3rem; border-radius: 24px; width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+        .auth-card h2 { margin-bottom: 1.5rem; color: var(--sky-primary); text-align: center; font-size: 1.8rem; }
+        
+        input[type="text"], input[type="password"] {
+            width: 100%; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; border-radius: 12px; border: 1px solid rgba(15, 23, 42, 0.1); background: rgba(255, 255, 255, 0.8); font-size: 1rem; color: var(--text-dark); outline: none; transition: all 0.2s;
+        }
+        input:focus { border-color: var(--sky-light); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); }
+        
+        .btn-action { width: 100%; padding: 0.85rem; background: #2563eb; color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: transform 0.2s, background 0.2s; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3); }
+        .btn-action:hover { background: #1d4ed8; transform: translateY(-1px); }
+        .auth-toggle-link { text-align: center; margin-top: 1.25rem; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+
+        /* Main Workspace App Layout Grid */
+        #dashboard-view { display: none; max-width: 1300px; margin: -5rem auto 4rem auto; padding: 0 1.5rem; position: relative; z-index: 10; }
+        
+        /* Glassmorphism Panel style */
+        .search-glass-panel {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            margin-bottom: 3rem;
+        }
+
+        .tab-menu { display: flex; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 1rem; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .tab-menu::-webkit-scrollbar { display: none; }
+        .tab-btn { background: transparent; border: none; padding: 0.6rem 1.2rem; font-size: 1rem; font-weight: 700; color: var(--text-muted); cursor: pointer; border-radius: 30px; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+        .tab-btn.active { background: white; color: #2563eb; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+        /* Feature View Blocks Switching */
+        .workspace-tab-content { display: none; }
+        .workspace-tab-content.active { display: block; }
+
+        /* Image Display Grid Layout Components */
+        .popular-section-title { font-size: 1.75rem; font-weight: 800; color: var(--sky-primary); margin-bottom: 1.5rem; }
+        .destinations-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+        .destination-card-thumb { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.04); transition: transform 0.2s; border: 1px solid rgba(0,0,0,0.02); margin-bottom: 0.5rem; }
+        .destination-card-thumb:hover { transform: translateY(-5px); }
+        .destination-card-thumb img { width: 100%; height: 170px; object-fit: cover; }
+        .destination-card-details { padding: 1.25rem; }
+        .destination-card-details h4 { font-size: 1.1rem; color: var(--text-dark); margin-bottom: 0.25rem; }
+        .destination-card-details p { color: #2563eb; font-weight: 700; font-size: 0.95rem; }
+
+        /* Output Logs Panels */
+        .response-terminal { background: white; border-radius: 16px; padding: 2rem; border: 1px solid var(--glass-border); min-height: 200px; margin-bottom: 1.5rem; line-height: 1.6; font-size: 1.05rem; box-shadow: 0 4px 20px rgba(0,0,0,0.02); white-space: pre-wrap; word-break: break-word; }
+        .interactive-form-row { display: flex; gap: 1rem; }
+        .interactive-form-row input { margin-bottom: 0; }
+        .interactive-form-row button { width: 180px; flex-shrink: 0; }
+
+        /* Direct Real-Time Search Feature Listings Cards */
+        .realtime-listing-box { display: flex; flex-direction: column; gap: 1rem; }
+        .realtime-item-node { background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.02); gap: 1rem; }
+        .realtime-item-node h5 { font-size: 1.1rem; color: var(--sky-primary); margin-bottom: 0.25rem; }
+        .realtime-item-node p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.4; word-break: break-word; }
+        .badge-rate { background: #e0f2fe; color: #0369a1; padding: 0.4rem 1rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+
+        /* Search History Architecture Cards */
+        .history-wrapper-cards { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        .history-item-block { background: white; padding: 1.5rem; border-radius: 16px; border-left: 6px solid #2563eb; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
+        .history-item-block h4 { color: var(--sky-primary); margin-bottom: 0.5rem; word-break: break-word; }
+        .history-time-stamp { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; }
+
+        .loading-pulse { font-style: italic; color: #2563eb; font-weight: 600; animation: flash 1.5s infinite; }
+        @keyframes flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* Compressed & Micro-Sized Interface Rules for Tablets and Mobile Devices */
+        @media (max-width: 1024px) {
+            .hero-banner { padding: 3rem 1.5rem 6rem 1.5rem; }
+            .search-glass-panel { padding: 1.5rem; }
+            .response-terminal { padding: 1.5rem; font-size: 0.95rem; min-height: 180px; }
+            .destination-card-thumb img { height: 140px; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-banner { padding: 2rem 0.75rem 5rem 0.75rem; background-position: center bottom; }
+            .hero-banner h1 { font-size: 1.5rem; margin-bottom: 0.4rem; }
+            .hero-banner p { font-size: 0.85rem; margin-bottom: 1rem; }
+            
+            .navbar { padding: 0.5rem 0.75rem; flex-direction: row; justify-content: space-between; align-items: center; gap: 0.5rem; border-radius: 12px; margin-bottom: 1rem; width: 100%; }
+            .navbar .logo { font-size: 0.95rem; }
+            .navbar .nav-links { flex-direction: row; align-items: center; gap: 0.75rem; font-size: 0.75rem; width: auto; }
+            .navbar .nav-links li { width: auto; white-space: nowrap; }
+            
+            .profile-icon-trigger { width: 32px; height: 32px; font-size: 0.95rem; }
+            .profile-dropdown-box { width: 190px; right: 0; }
+
+            .auth-card { padding: 1.5rem 1rem; border-radius: 14px; max-width: 100%; }
+            .auth-card h2 { font-size: 1.35rem; margin-bottom: 1rem; }
+            
+            #dashboard-view { margin-top: -2.5rem; padding: 0 0.5rem; }
+            .search-glass-panel { padding: 1rem; border-radius: 14px; margin-bottom: 1.5rem; }
+            
+            .tab-menu { margin-left: -1rem; margin-right: -1rem; padding-left: 1rem; padding-right: 1rem; gap: 0.4rem; margin-bottom: 1rem; padding-bottom: 0.75rem; }
+            .tab-btn { padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 20px; }
+            
+            .interactive-form-row { flex-direction: column; gap: 0.5rem; }
+            .interactive-form-row button { width: 100%; padding: 0.7rem; font-size: 0.85rem; border-radius: 10px; }
+            .interactive-form-row input { padding: 0.7rem 0.9rem; font-size: 0.85rem; border-radius: 10px; }
+            
+            .response-terminal { padding: 1rem; font-size: 0.85rem; min-height: 140px; line-height: 1.45; margin-bottom: 1rem; border-radius: 12px; letter-spacing: -0.01em; }
+            
+            .realtime-item-node { flex-direction: column; align-items: flex-start; padding: 1rem; gap: 0.6rem; border-radius: 10px; }
+            .realtime-item-node h5 { font-size: 0.9rem; }
+            .realtime-item-node p { font-size: 0.8rem; line-height: 1.4; }
+            .badge-rate { align-self: flex-start; font-size: 0.75rem; padding: 0.25rem 0.6rem; }
+            
+            .popular-section-title { font-size: 1.15rem; margin-bottom: 1rem; text-align: center; }
+            .destinations-row { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 2rem; }
+            .destination-card-thumb { border-radius: 12px; }
+            .destination-card-thumb img { height: 110px; }
+            .destination-card-details { padding: 0.75rem; }
+            .destination-card-details h4 { font-size: 0.85rem; }
+            .destination-card-details p { font-size: 0.75rem; }
+            
+            .history-item-block { padding: 1rem; border-radius: 12px; border-left-width: 4px; }
+            .history-item-block h4 { font-size: 0.9rem; }
+            .history-time-stamp { font-size: 0.75rem; margin-bottom: 0.75rem; }
+            .history-item-block div[style*="background"] { padding: 0.85rem !important; font-size: 0.8rem !important; border-radius: 8px; line-height: 1.4; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-banner">
+        <nav class="navbar">
+            <div class="logo">TRABOOK.AI</div>
+            <ul class="nav-links">
+                <li><a onclick="location.reload()">Home</a></li>
+                <li><a href="#destinations">Destinations</a></li>
+                <li class="profile-menu-container" id="nav-profile-menu">
+                    <div class="profile-icon-trigger" onclick="toggleProfileDropdown(event)">✉</div>
+                    <div class="profile-dropdown-box" id="account-dropdown">
+                        <div class="dropdown-email-label" id="dropdown-user-id">Loading user...</div>
+                        <button class="dropdown-logout-btn" onclick="logoutSession()">Sign Out</button>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+        <h1>Explore the World With Confidence</h1>
+        <p>Seamless global travel planning, personalized experiences, and trusted AI multi-agent orchestration.</p>
+    </div>
+
+    <div id="auth-viewport" class="auth-wrapper">
+        <div class="auth-card">
+            <h2 id="auth-header-title">Sign In</h2>
+            <input type="text" id="username" placeholder="Enter Username">
+            <input type="password" id="password" placeholder="Enter Password">
+            <button class="btn-action" id="auth-submit-trigger" onclick="executeAuthentication()">Access Core System</button>
+            <p class="auth-toggle-link" id="auth-switch-trigger" onclick="toggleAuthViewportMode()">Don't have an account? Sign Up</p>
+        </div>
+    </div>
+
+    <div id="dashboard-view">
+        <div class="search-glass-panel">
+            <div class="tab-menu">
+                <button class="tab-btn active" id="tab-link-planner" onclick="switchActiveTab('planner')"> AI Travel Planner</button>
+                <button class="tab-btn" id="tab-link-flights" onclick="switchActiveTab('flights')"> Live Flights Search</button>
+                <button class="tab-btn" id="tab-link-hotels" onclick="switchActiveTab('hotels')"> Browse Real-time Hotels</button>
+                <button class="tab-btn" id="tab-link-history" onclick="switchActiveTab('history')"> History Archive</button>
+            </div>
+
+            <div id="panel-planner" class="workspace-tab-content active">
+                <div class="response-terminal" id="ai-planner-terminal">Enter your custom destination requirements in the bar below. The system graph will poll live flight nodes and index matching hotel parameters instantly...</div>
+                <div class="interactive-form-row">
+                    <input type="text" id="ai-query-prompt" placeholder="Where to? (e.g., Plan a 5-day holiday in Tokyo, Japan)">
+                    <button class="btn-action" id="run-pipeline-btn" onclick="triggerAiItineraryEngine()">Run Pipeline</button>
+                </div>
+            </div>
+
+            <div id="panel-flights" class="workspace-tab-content">
+                <div class="interactive-form-row" style="margin-bottom: 2rem;">
+                    <input type="text" id="flight-destination-input" placeholder="Enter city name to fetch live flight lists...">
+                    <button class="btn-action" onclick="fetchLiveFlightsCatalog()">Query Flights</button>
+                </div>
+                <div class="realtime-listing-box" id="live-flights-results-grid">
+                    <p style="color: var(--text-muted)">Perform an index scan to retrieve global structural aviation stack records.</p>
+                </div>
+            </div>
+
+            <div id="panel-hotels" class="workspace-tab-content">
+                <div class="interactive-form-row" style="margin-bottom: 2rem;">
+                    <input type="text" id="hotel-destination-input" placeholder="Search region or city names for hotel options...">
+                    <button class="btn-action" onclick="fetchLiveHotelsCatalog()">Query Hotels</button>
+                </div>
+                <div class="realtime-listing-box" id="live-hotels-results-grid">
+                    <p style="color: var(--text-muted)">Query real-time hostel registries using the search parameter tool above.</p>
+                </div>
+            </div>
+
+            <div id="panel-history" class="workspace-tab-content">
+                <div class="history-wrapper-cards" id="history-cards-stream-container"></div>
+            </div>
+        </div>
+
+        <h3 class="popular-section-title" id="destinations">Popular Suggestions & Destinations</h3>
+        <div class="destinations-row">
+            <div class="destination-card-thumb">
+                <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=500&q=80" alt="Bali">
+                <div class="destination-card-details"><h4>Bali, Indonesia</h4><p>Packages from $899</p></div>
+            </div>
+            <div class="destination-card-thumb">
+                <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=500&q=80" alt="Greece">
+                <div class="destination-card-details"><h4>Santorini, Greece</h4><p>Packages from $1,299</p></div>
+            </div>
+            <div class="destination-card-thumb">
+                <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=500&q=80" alt="Dubai">
+                <div class="destination-card-details"><h4>Dubai, UAE</h4><p>Packages from $1,099</p></div>
+            </div>
+            <div class="destination-card-thumb">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=80" alt="Maldives">
+                <div class="destination-card-details"><h4>Maldives Islands</h4><p>Packages from $1,499</p></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GATEWAY_URL = window.location.origin;
+        let activeSessionUser = localStorage.getItem("username") || null;
+        let isSignupDisplayMode = false;
+
+        function evaluateInitialSessionState() {
+            if (activeSessionUser) {
+                document.getElementById("auth-viewport").style.display = "none";
+                document.getElementById("dashboard-view").style.display = "block";
+                document.getElementById("nav-profile-menu").style.display = "block";
+                document.getElementById("dropdown-user-id").innerText = activeSessionUser;
+            }
+        }
+
+        function toggleProfileDropdown(event) {
+            event.stopPropagation();
+            document.getElementById("account-dropdown").classList.toggle("show");
+        }
+
+        window.addEventListener("click", () => {
+            const dropdown = document.getElementById("account-dropdown");
+            if (dropdown && dropdown.classList.contains("show")) {
+                dropdown.classList.remove("show");
+            }
+        });
+
+        function attachSuggestionListeners() {
+            document.querySelectorAll('.destination-card-thumb').forEach(card => {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', () => {
+                    const headerText = card.querySelector('h4')?.innerText || "";
+                    const cleanLocation = headerText.split(',')[0].trim();
+                    if (cleanLocation) {
+                        handleSuggestionClick(cleanLocation);
+                    }
+                });
+            });
+        }
+
+        async function handleSuggestionClick(destinationName) {
+            const textPromptBox = document.getElementById("ai-query-prompt");
+            if (textPromptBox) {
+                textPromptBox.value = `Plan a 5-day holiday in ${destinationName}`;
+                switchActiveTab('planner');
+                triggerAiItineraryEngine();
+            }
+
+            const flightInput = document.getElementById("flight-destination-input");
+            if (flightInput) {
+                flightInput.value = destinationName;
+                fetchLiveFlightsCatalog();
+            }
+
+            const hotelInput = document.getElementById("hotel-destination-input");
+            if (hotelInput) {
+                hotelInput.value = destinationName;
+                fetchLiveHotelsCatalog();
+            }
+        }
+
+        function toggleAuthViewportMode() {
+            isSignupDisplayMode = !isSignupDisplayMode;
+            document.getElementById("auth-header-title").innerText = isSignupDisplayMode ? "Create Account" : "Sign In";
+            document.getElementById("auth-submit-trigger").innerText = isSignupDisplayMode ? "Register Hub Terminal" : "Access Core System";
+            document.getElementById("auth-switch-trigger").innerText = isSignupDisplayMode ? "Already registered? Log In" : "Don't have an account? Sign Up";
+        }
+
+        async function executeAuthentication() {
+            const userBox = document.getElementById("username").value;
+            const passBox = document.getElementById("password").value;
+            if(!userBox || !passBox) return alert("All fields must be populated.");
+
+            const endpointUrl = isSignupDisplayMode ? `${GATEWAY_URL}/api/signup` : `${GATEWAY_URL}/api/login`;
+            const response = await fetch(endpointUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: userBox, password: passBox })
+            });
+
+            const data = await response.json();
+            if(!response.ok) return alert(data.detail || "Error communicating with server node.");
+
+            if(isSignupDisplayMode) {
+                alert("Account created successfully. Proceeding to toggle entry screen view.");
+                toggleAuthViewportMode();
+            } else {
+                localStorage.setItem("username", data.username);
+                activeSessionUser = data.username;
+                location.reload();
+            }
+        }
+
+        function switchActiveTab(targetTabId) {
+            document.querySelectorAll(".workspace-tab-content, .tab-btn").forEach(item => item.classList.remove("active"));
+            document.getElementById(`panel-${targetTabId}`).classList.add("active");
+            
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                if(btn.id.includes(targetTabId)) btn.classList.add("active");
+            });
+            if (targetTabId === 'history') retrieveSearchLogsHistory();
+        }
+
+        async function triggerAiItineraryEngine() {
+            const textPromptBox = document.getElementById("ai-query-prompt");
+            const runButton = document.getElementById("run-pipeline-btn");
+            const responseTerminalBox = document.getElementById("ai-planner-terminal");
+            const queryValue = textPromptBox.value.trim();
+
+            if (!queryValue) return alert("Please specify target destination parameters.");
+
+            runButton.disabled = true;
+            textPromptBox.disabled = true;
+            responseTerminalBox.innerHTML = `<span class="loading-pulse">Invoking multi-agent state graph pipelines (Polling real-time flights & indexing matching accommodations updates)... Please stand by.</span>`;
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/generate-itinerary`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query: queryValue, username: activeSessionUser })
+                });
+                const payload = await response.json();
+                responseTerminalBox.innerText = payload.response || "Empty engine data return logs.";
+            } catch (ex) {
+                responseTerminalBox.innerText = "Error completing system graph calculations pipeline.";
+            } finally {
+                runButton.disabled = false;
+                textPromptBox.disabled = false;
+                textPromptBox.value = "";
+            }
+        }
+
+        async function fetchLiveFlightsCatalog() {
+            const locationText = document.getElementById("flight-destination-input").value.trim() || "global";
+            const resultsBox = document.getElementById("live-flights-results-grid");
+            resultsBox.innerHTML = `<p class="loading-pulse">Fetching live aviation manifest data from tool stack...</p>`;
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/live-flights?destination=${encodeURIComponent(locationText)}`);
+                const result = await response.json();
+                
+                if (!result.data || result.data.trim().length === 0 || result.data.includes("No flights found")) {
+                    resultsBox.innerHTML = `<p style="color: var(--text-muted)">No matching live flight manifests returned.</p>`;
+                    return;
+                }
+
+                resultsBox.innerHTML = `
+                    <div class="realtime-item-node">
+                        <div>
+                            <h5>AviationStack Tool Feed Results</h5>
+                            <p style="white-space: pre-wrap;">${result.data}</p>
+                        </div>
+                        <div class="badge-rate">Live Index</div>
+                    </div>
+                `;
+            } catch (err) {
+                resultsBox.innerHTML = `<p style="color: #ef4444">Error streaming live tool data feed logs.</p>`;
+            }
+        }
+
+        async function fetchLiveHotelsCatalog() {
+            const locationText = document.getElementById("hotel-destination-input").value.trim() || "popular locations";
+            const resultsBox = document.getElementById("live-hotels-results-grid");
+            resultsBox.innerHTML = `<p class="loading-pulse">Scouring web registries via Tavily API...</p>`;
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/live-hotels?destination=${encodeURIComponent(locationText)}`);
+                const result = await response.json();
+                
+                if (!result.data || result.data.includes("No results found")) {
+                    resultsBox.innerHTML = `<p style="color: var(--text-muted)">No matching live accommodation recommendations verified.</p>`;
+                    return;
+                }
+
+                resultsBox.innerHTML = `
+                    <div class="realtime-item-node">
+                        <div>
+                            <h5>Tavily Search Accommodations Results</h5>
+                            <p style="white-space: pre-wrap;">${result.data}</p>
+                        </div>
+                        <div class="badge-rate">Verified Option</div>
+                    </div>
+                `;
+            } catch (err) {
+                resultsBox.innerHTML = `<p style="color: #ef4444">Error fetching accommodation registry stream files.</p>`;
+            }
+        }
+
+        async function retrieveSearchLogsHistory() {
+            const container = document.getElementById("history-cards-stream-container");
+            container.innerHTML = `<p class="loading-pulse">Parsing user database matrix data records...</p>`;
+
+            const response = await fetch(`${GATEWAY_URL}/api/history/${activeSessionUser}`);
+            const logsArray = await response.json();
+
+            if(!logsArray.length) {
+                container.innerHTML = `<p style="color: var(--text-muted)">No architectural travel pipelines executed on this history profile.</p>`;
+                return;
+            }
+
+            container.innerHTML = logsArray.map(logItem => `
+                <div class="history-item-block">
+                    <h4>Prompt Matrix Query: ${logItem.query}</h4>
+                    <div class="history-time-stamp">Runtime Log Timestamp: ${logItem.created_at}</div>
+                    <div style="background: #f8fafc; padding: 0.85rem; border-radius: 12px; white-space: pre-wrap; font-size: 0.8rem; border: 1px solid rgba(0,0,0,0.05);">${logItem.response}</div>
+                </div>
+            `).join('');
+        }
+
+        function logoutSession() {
+            localStorage.clear();
+            location.reload();
+        }
+
+        window.onload = function() {
+            evaluateInitialSessionState();
+            attachSuggestionListeners();
+        };
+    </script>
+</body>
+</html>
